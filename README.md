@@ -226,5 +226,5 @@ STOMP over `/ws`:
 - İsmail Bayram ([@ismailbayram32](https://github.com/ismailbayram32))
 - Emir Özkılıç ([@EmirOzkilic](https://github.com/EmirOzkilic))
 - Ahmet Efe Karahan ([@Ahmetefekr](https://github.com/Ahmetefekr))
-- Yiğit Aytürk
+- Yiğit Aytürk ([@yigitaytt](https://github.com/yigitaytt))
 - Yunus Emre Arıslan ([@yunusemrearislan](https://github.com/yunusemrearislan))
