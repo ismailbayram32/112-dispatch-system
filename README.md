@@ -1,90 +1,90 @@
-# 112 Acil Çağrı Merkezi Dispatch Sistemi
+# 112 Emergency Dispatch System
 
-Gerçek zamanlı vaka yönetimi, otomatik en yakın ekip yönlendirme ve canlı harita tabanlı rota simülasyonu sunan full-stack acil durum komuta-kontrol uygulaması.
-
----
-
-## Öne Çıkan Özellikler
-
-- **Akıllı Ekip Atama:** Haversine formülü ile olay yerine en yakın müsait ekibi (Ambulans, Polis, İtfaiye) otomatik belirler; `TransactionSynchronizationManager.afterCommit` ile eşzamanlı atama çakışmalarını önler.
-- **Gerçek Zamanlı Harita & Rota Simülasyonu:** OSRM API üzerinden gerçek sürüş rotaları alır (erişim kesintisinde düz-hat fallback desteğiyle) ve WebSocket (STOMP) üzerinden araç hareketlerini, olay yerine varışı, müdahale beklemesini ve üsse dönüşü saniyede bir canlı olarak haritada yayınlar.
-- **Canlı Operasyon Paneli:** Yeni ihbar, ekip durumu, tesis doluluk oranı ve rota güncellemeleri tüm açık ekranlara anlık olarak yansır.
-- **Rol Tabanlı Güvenlik & JWT:** Spring Security + JWT kimlik doğrulaması (`ADMIN` ve `OPERATOR` rolleri). Detaylı istatistik paneli yalnızca `ADMIN` rolüne açıktır.
-- **KVKK Uyumlu Maskeleme:** Arayan kişi adı ve telefon numarası hem sunucu loglarında hem de arayüzde (liste, detay, harita popup, bildirim) maskelenerek gösterilir.
-- **Hazır İstanbul Başlangıç Verisi:** İlk çalıştırmada `DataSeeder` otomatik olarak 2 demo kullanıcı, İstanbul genelinde 15 tesis (5 hastane, 5 emniyet müdürlüğü, 5 itfaiye istasyonu) ve 75 ekip oluşturur.
+A full-stack real-time emergency command-and-control application featuring incident management, automated nearest-unit dispatch, and live map-based route simulation.
 
 ---
 
-## Teknoloji Yığını
+## Key Features
+
+- **Automated Nearest-Team Dispatch:** Uses the Haversine formula to select the closest available unit (Ambulance, Police, or Fire) for each incident, with `TransactionSynchronizationManager.afterCommit` guarding against concurrent double-assignment.
+- **Live Map & Route Simulation:** Fetches real driving routes from the OSRM API (with straight-line fallback when offline) and broadcasts real-time vehicle movement, on-scene arrival, response wait time, and return-to-base progress every second over WebSocket (STOMP).
+- **Real-Time Operations Dashboard:** Incident updates, team locations/statuses, facility occupancy changes, and active routes sync live across all connected clients.
+- **Role-Based Security & JWT:** Secured with Spring Security and JWT authentication (`ADMIN` and `OPERATOR` roles). Detailed analytics endpoints and views are restricted to `ADMIN` users.
+- **Privacy Masking (KVKK):** Caller names and phone numbers are masked both in server logs and across the frontend UI (incident list, detail view, map popups, and toast notifications).
+- **Pre-Seeded Istanbul Dataset:** On first startup, `DataSeeder` automatically populates 2 demo accounts, 15 Istanbul facilities (5 hospitals, 5 police stations, 5 fire stations), and 75 emergency response units.
+
+---
+
+## Tech Stack
 
 ### Backend (Maven — `pom.xml`)
 
-| Kütüphane | Versiyon | Amaç |
-|-----------|----------|------|
-| Spring Boot (`web`, `security`, `websocket`, `data-jpa`, `validation`) | 4.0.5 | REST API, güvenlik, STOMP WebSocket, ORM |
-| Java | 25 | Çalışma zamanı |
-| `jjwt-api` / `jjwt-impl` / `jjwt-jackson` | 0.12.6 | JWT token üretimi ve doğrulaması |
-| PostgreSQL JDBC Driver | Spring Boot yönetir | PostgreSQL / Supabase veritabanı bağlantısı |
-| Jackson (`jackson-databind`) | Spring Boot yönetir | JSON serileştirme |
+| Library | Version | Purpose |
+|---------|---------|---------|
+| Spring Boot (`web`, `security`, `websocket`, `data-jpa`, `validation`) | 4.0.5 | REST API, security, STOMP WebSocket, ORM |
+| Java | 25 | Runtime |
+| `jjwt-api` / `jjwt-impl` / `jjwt-jackson` | 0.12.6 | JWT generation and validation |
+| PostgreSQL JDBC Driver | Managed by Spring Boot | PostgreSQL / Supabase database connectivity |
+| Jackson (`jackson-databind`) | Managed by Spring Boot | JSON serialization |
 
 ### Frontend (npm — `frontend/package.json`)
 
-| Kütüphane | Versiyon | Amaç |
-|-----------|----------|------|
-| React & React DOM | 19.2.5 | Kullanıcı arayüzü |
-| Leaflet / React Leaflet | 1.9.4 / 5.0.0 | Etkileşimli canlı harita |
-| Axios | 1.15.2 | HTTP istemcisi ve JWT interceptor |
-| `@stomp/stompjs` | 7.3.0 | Gerçek zamanlı WebSocket STOMP istemcisi |
+| Library | Version | Purpose |
+|---------|---------|---------|
+| React & React DOM | 19.2.5 | UI framework |
+| Leaflet / React Leaflet | 1.9.4 / 5.0.0 | Interactive live map |
+| Axios | 1.15.2 | HTTP client with JWT interceptor |
+| `@stomp/stompjs` | 7.3.0 | Real-time WebSocket STOMP client |
 | `sockjs-client` | 1.6.1 | WebSocket fallback |
-| Vite | 8.0.9 | Build aracı ve geliştirme sunucusu |
+| Vite | 8.0.9 | Build tool and dev server |
 
 ---
 
-## Kurulum ve Çalıştırma
+## Getting Started
 
-### Gereksinimler
+### Prerequisites
 
 - Java 25+
 - Node.js 18+
-- PostgreSQL (yerel veya Supabase)
-- Maven (veya proje içindeki `mvnw` / `mvnw.cmd`)
+- PostgreSQL (local or Supabase)
+- Maven (or the bundled `mvnw` / `mvnw.cmd` wrapper)
 
-### 1. Ortam Değişkenlerini Ayarlama
+### 1. Configure Environment Variables
 
-Proje kök dizinindeki `.env.example` dosyasını `.env` olarak kopyalayın ve kendi veritabanı / JWT ayarlarınızı girin:
+Copy `.env.example` in the project root to `.env` and fill in your database and JWT credentials:
 
 ```bash
 cp .env.example .env
 ```
 
-| Değişken | Varsayılan Değer | Açıklama |
-|----------|------------------|----------|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/dispatch` | PostgreSQL / Supabase JDBC bağlantı adresi |
-| `DB_USERNAME` | `postgres` | Veritabanı kullanıcı adı |
-| `DB_PASSWORD` | `change_me` | Veritabanı şifresi |
-| `JWT_SECRET` | — | En az 256-bit (32+ karakter) JWT imzalama anahtarı |
-| `JWT_EXPIRATION` | `86400000` | Token geçerlilik süresi (ms — varsayılan 24 saat) |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | İzin verilen frontend adresleri (virgülle ayrılabilir) |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/dispatch` | PostgreSQL / Supabase JDBC URL |
+| `DB_USERNAME` | `postgres` | Database username |
+| `DB_PASSWORD` | `change_me` | Database password |
+| `JWT_SECRET` | — | At least 256-bit (32+ characters) JWT signing secret |
+| `JWT_EXPIRATION` | `86400000` | Token validity duration in ms (default: 24 hours) |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Allowed frontend origins (comma-separated) |
 
-> `application.properties`, kök dizindeki `.env` dosyasını otomatik olarak okur (`spring.config.import=optional:file:.env[.properties]`). Değerler dilerseniz sistem ortam değişkeni olarak da verilebilir.
+> `application.properties` automatically imports `.env` from the project root (`spring.config.import=optional:file:.env[.properties]`). Standard OS environment variables are also supported.
 
-### 2. Backend
+### 2. Run the Backend
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Windows için:
+On Windows:
 
 ```cmd
 mvnw.cmd spring-boot:run
 ```
 
-Backend varsayılan olarak `http://localhost:8080` adresinde çalışır. İlk açılışta veritabanı boşsa `DataSeeder` varsayılan demo hesaplarını oluşturur:
+The backend starts at `http://localhost:8080`. If the database is empty on first run, `DataSeeder` creates two demo accounts:
 - **Admin:** `admin` / `admin123`
-- **Operatör:** `operatör` / `112112`
+- **Operator:** `operatör` / `112112`
 
-### 3. Frontend
+### 3. Run the Frontend
 
 ```bash
 cd frontend
@@ -92,11 +92,11 @@ npm install
 npm run dev
 ```
 
-Frontend varsayılan olarak `http://localhost:5173` adresinde çalışır. Farklı bir backend adresi için `frontend/.env` içinde `VITE_API_URL` ve `VITE_WS_URL` tanımlanabilir.
+The frontend starts at `http://localhost:5173`. To point to a custom backend URL, set `VITE_API_URL` and `VITE_WS_URL` in `frontend/.env`.
 
 ---
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 dispatch/
@@ -165,63 +165,63 @@ dispatch/
 
 ---
 
-## API Endpointleri
+## API Endpoints
 
-### Kimlik Doğrulama
+### Authentication
 
-| Yöntem | Endpoint | Açıklama |
-|--------|----------|----------|
-| POST | `/api/v1/auth/login` | Giriş — JWT token döner |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/auth/login` | Authenticate user and return JWT token |
 
-### Vaka Yönetimi
+### Incident & Dispatch Management
 
-| Yöntem | Endpoint | Açıklama |
-|--------|----------|----------|
-| GET | `/api/v1/dispatch/incidents` | Tüm vakaları listele |
-| GET | `/api/v1/dispatch/incidents/status/{status}` | Duruma göre filtrele |
-| GET | `/api/v1/dispatch/incident/{incidentId}` | Vakaya ait yönlendirme kaydını getir |
-| POST | `/api/v1/dispatch/incident` | Yeni vaka oluştur |
-| POST | `/api/v1/dispatch/assign/{incidentId}` | En yakın ekibi otomatik ata |
-| PATCH | `/api/v1/dispatch/complete/{dispatchId}` | Yönlendirmeyi tamamla |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/dispatch/incidents` | List all incidents |
+| GET | `/api/v1/dispatch/incidents/status/{status}` | Filter incidents by status |
+| GET | `/api/v1/dispatch/incident/{incidentId}` | Get dispatch record for an incident |
+| POST | `/api/v1/dispatch/incident` | Create a new incident |
+| POST | `/api/v1/dispatch/assign/{incidentId}` | Automatically assign the nearest available team |
+| PATCH | `/api/v1/dispatch/complete/{dispatchId}` | Mark a dispatch as completed |
 
-### Ekip Yönetimi
+### Team Management
 
-| Yöntem | Endpoint | Açıklama |
-|--------|----------|----------|
-| GET | `/api/v1/teams` | Tüm ekipleri listele |
-| PATCH | `/api/v1/teams/{id}/status` | Ekip durumunu güncelle |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/teams` | List all teams |
+| PATCH | `/api/v1/teams/{id}/status` | Update a team's status |
 
-### Tesis Yönetimi
+### Facility Management
 
-| Yöntem | Endpoint | Açıklama |
-|--------|----------|----------|
-| GET | `/api/v1/facilities` | Tüm tesisleri listele |
-| PATCH | `/api/v1/facilities/{id}/occupancy` | Doluluk oranını güncelle |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/facilities` | List all facilities |
+| PATCH | `/api/v1/facilities/{id}/occupancy` | Update facility occupancy |
 
-### Raporlar
+### Reports
 
-| Yöntem | Endpoint | Erişim | Açıklama |
-|--------|----------|--------|----------|
-| GET | `/api/v1/reports/summary` | Giriş yapmış kullanıcı | Üst bar özet istatistikleri |
-| GET | `/api/v1/reports/stats` | `ADMIN` | Detaylı analiz ve dağılımlar |
-
----
-
-## WebSocket Kanalları
-
-STOMP üzerinden (`/ws` endpoint):
-
-| Kanal | Açıklama |
-|-------|----------|
-| `/topic/incidents` | Vaka güncellemeleri |
-| `/topic/teams` | Ekip konum ve durum güncellemeleri |
-| `/topic/dispatch` | Atama bildirimleri |
-| `/topic/facilities` | Tesis doluluk güncellemeleri |
-| `/topic/routes` | Rota simülasyonu adımları |
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/reports/summary` | Authenticated | Top-bar operational summary |
+| GET | `/api/v1/reports/stats` | `ADMIN` | Detailed analytics and breakdowns |
 
 ---
 
-## Ekip
+## WebSocket Channels
+
+STOMP over `/ws`:
+
+| Topic | Description |
+|-------|-------------|
+| `/topic/incidents` | Incident updates |
+| `/topic/teams` | Team location and status updates |
+| `/topic/dispatch` | Dispatch assignment notifications |
+| `/topic/facilities` | Facility occupancy updates |
+| `/topic/routes` | Live route simulation updates |
+
+---
+
+## Team
 
 - İsmail Bayram ([@ismailbayram32](https://github.com/ismailbayram32))
 - Emir Özkılıç ([@EmirOzkilic](https://github.com/EmirOzkilic))
